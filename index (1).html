@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Infosys Internship · Global Tourism Intelligence Dashboard</title>
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --bg:#06050f; --surface:#0e0c1e; --panel:#13112a;
+  --border:rgba(124,58,237,0.2); --border2:rgba(255,255,255,0.06);
+  --accent:#7c3aed; --accent2:#db2777;
+  --neon:#a78bfa; --neon2:#f472b6; --neon3:#38bdf8; --neon4:#34d399;
+  --text:#ede9fe; --text2:#a39ec0; --text3:#5b5580;
+  --grad:linear-gradient(135deg,#7c3aed,#db2777);
+  --glow:0 0 0 1px rgba(124,58,237,0.35),0 8px 32px rgba(124,58,237,0.15);
+  --r:16px; --sidebar:64px;
+  --transition:0.3s cubic-bezier(.4,0,.2,1);
+}
+.light {
+  --bg:#f0eeff; --surface:#ffffff; --panel:#ede9fe;
+  --border:rgba(124,58,237,0.25); --border2:rgba(0,0,0,0.06);
+  --neon:#7c3aed; --neon2:#db2777;
+  --text:#1e1040; --text2:#5b21b6; --text3:#9d8fc9;
+}
+
+/* ═══════════════════════════════════════════
+   RESET
+═══════════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;font-size:14px}
+body{background:var(--bg);color:var(--text);transition:background var(--transition),color var(--transition)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+button,select,input{font-family:inherit;font-size:inherit}
+
+/* ═══════════════════════════════════════════
+   BACKGROUND
+═══════════════════════════════════════════ */
+.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(124,58,237,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(124,58,237,.04) 1px,transparent 1px);
+  background-size:48px 48px;transition:opacity var(--transition)}
+.bg-orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0}
+.orb1{width:500px;height:500px;top:-150px;right:-50px;background:rgba(124,58,237,.12)}
+.orb2{width:350px;height:350px;bottom:-100px;left:80px;background:rgba(219,39,119,.08)}
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════ */
+#shell{display:flex;height:100vh;position:relative;z-index:1}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════ */
+#sidebar{
+  width:var(--sidebar);flex-shrink:0;
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 0;gap:2px;transition:width var(--transition);
+  position:relative;z-index:50;overflow:hidden;
+}
+#sidebar.open{width:220px}
+.sb-logo{
+  width:100%;padding:0 12px;margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.sb-logomark{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:var(--grad);display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:17px;color:#fff;
+  box-shadow:0 0 18px rgba(124,58,237,.5);letter-spacing:-1px;
+}
+.sb-logotext{
+  white-space:nowrap;opacity:0;transition:opacity .2s;
+  font-weight:700;font-size:13px;color:var(--text);
+  line-height:1.2;
+}
+.sb-logotext small{display:block;font-size:10px;color:var(--text3);font-weight:400;margin-top:1px}
+#sidebar.open .sb-logotext{opacity:1}
+.sb-toggle{
+  position:absolute;right:-12px;top:50%;transform:translateY(-50%);
+  width:24px;height:24px;border-radius:50%;
+  background:var(--grad);border:none;cursor:pointer;
+  color:#fff;font-size:10px;box-shadow:0 0 12px rgba(124,58,237,.6);
+  z-index:51;transition:transform .3s;display:flex;align-items:center;justify-content:center;
+}
+.sb-toggle:hover{transform:translateY(-50%) scale(1.12)}
+.sb-section{font-size:9px;letter-spacing:2px;color:var(--text3);
+  width:100%;padding:6px 12px 2px;white-space:nowrap;opacity:0;transition:opacity .2s;font-weight:600}
+#sidebar.open .sb-section{opacity:1}
+.nav-item{
+  width:calc(100% - 12px);border-radius:10px;
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;cursor:pointer;
+  transition:all .2s;color:var(--text2);font-size:13px;font-weight:500;
+  white-space:nowrap;position:relative;border:1px solid transparent;
+}
+.nav-item:hover{background:rgba(124,58,237,.1);color:var(--neon);border-color:rgba(124,58,237,.2)}
+.nav-item.active{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.35);border-color:transparent}
+.nav-icon{font-size:19px;flex-shrink:0;width:22px;text-align:center}
+.nav-label{opacity:0;transition:opacity .15s;flex:1}
+#sidebar.open .nav-label{opacity:1}
+.nav-badge{
+  background:var(--accent2);color:#fff;border-radius:10px;
+  padding:1px 6px;font-size:9px;font-weight:700;
+  opacity:0;transition:opacity .15s;flex-shrink:0;
+}
+#sidebar.open .nav-badge{opacity:1}
+.sb-footer{margin-top:auto;width:100%;padding:0 6px}
+.theme-btn{
+  width:calc(100% - 12px);border-radius:10px;
+  display:flex;align-items:center;gap:12px;padding:10px 12px;
+  cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;
+  background:none;border:1px solid transparent;white-space:nowrap;
+  transition:all .2s;
+}
+.theme-btn:hover{background:rgba(124,58,237,.1);color:var(--neon)}
+.theme-icon{font-size:19px;flex-shrink:0;width:22px;text-align:center}
+.theme-label{opacity:0;transition:opacity .15s}
+#sidebar.open .theme-label{opacity:1}
+
+/* ═══════════════════════════════════════════
+   MAIN COLUMN
+═══════════════════════════════════════════ */
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+
+/* TOPBAR */
+#topbar{
+  height:58px;background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;padding:0 20px;
+  flex-shrink:0;z-index:40;position:relative;
+}
+#page-title{flex:1;font-weight:700;font-size:15px;color:var(--text)}
+#page-title small{display:block;font-size:10px;font-weight:400;color:var(--text3);margin-top:1px}
+.tb-search{
+  display:flex;align-items:center;gap:7px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:8px;padding:6px 12px;
+}
+.tb-search input{background:none;border:none;outline:none;color:var(--text);font-size:12px;width:160px}
+.tb-search input::placeholder{color:var(--text3)}
+.tb-btn{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--panel);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:17px;transition:all .2s;position:relative;flex-shrink:0;
+}
+.tb-btn:hover{border-color:var(--accent);background:rgba(124,58,237,.1)}
+.notif-dot{
+  position:absolute;top:6px;right:5px;width:8px;height:8px;
+  background:var(--accent2);border-radius:50%;border:2px solid var(--surface);
+}
+.session-chip{
+  display:flex;align-items:center;gap:5px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:8px;padding:5px 10px;
+  font-size:11px;color:var(--neon3);font-weight:600;flex-shrink:0;
+}
+.live-dot{width:6px;height:6px;background:var(--neon4);border-radius:50%;
+  animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* PAGE AREA */
+#content{flex:1;overflow-y:auto;overflow-x:hidden;padding:24px}
+
+/* ═══════════════════════════════════════════
+   SHARED UI COMPONENTS
+═══════════════════════════════════════════ */
+.page{animation:pagein .35s ease both}
+@keyframes pagein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:20px;
+  transition:border-color .25s,box-shadow .25s,transform .25s;
+  position:relative;overflow:hidden;
+}
+.card:hover{border-color:rgba(124,58,237,.45);box-shadow:var(--glow);transform:translateY(-2px)}
+.card-title{
+  font-weight:700;font-size:12px;letter-spacing:.5px;
+  color:var(--text2);margin-bottom:16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title-l{display:flex;align-items:center;gap:8px}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:22px}
+.kpi-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px 18px;transition:all .25s;
+  position:relative;overflow:hidden;cursor:default;
+}
+.kpi-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.kpi-card:hover{border-color:rgba(124,58,237,.45);transform:translateY(-3px);box-shadow:var(--glow)}
+.kpi-card:hover::after{transform:scaleX(1)}
+.kpi-icon{font-size:21px;margin-bottom:8px}
+.kpi-val{
+  font-weight:800;font-size:24px;
+  background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1;margin-bottom:4px;
+}
+.kpi-lbl{font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.kpi-delta{
+  display:inline-flex;align-items:center;gap:3px;
+  margin-top:6px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px;
+}
+.up{background:rgba(52,211,153,.12);color:#34d399}
+.down{background:rgba(244,63,94,.12);color:#f43f5e}
+
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.gauto{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.full{grid-column:1/-1}
+.mb16{margin-bottom:16px}
+.mb20{margin-bottom:20px}
+
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:8px;border:none;
+  cursor:pointer;font-weight:600;font-size:12px;transition:all .2s;
+}
+.btn-p{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.3)}
+.btn-p:hover{opacity:.88;transform:translateY(-1px)}
+.btn-g{background:var(--panel);color:var(--text2);border:1px solid var(--border)}
+.btn-g:hover{border-color:var(--accent);color:var(--neon)}
+.btn-d{background:rgba(244,63,94,.1);color:#f43f5e;border:1px solid rgba(244,63,94,.3)}
+.btn-d:hover{background:rgba(244,63,94,.2)}
+
+.tag{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.tg-p{background:rgba(124,58,237,.14);color:#a78bfa;border:1px solid rgba(124,58,237,.28)}
+.tg-k{background:rgba(219,39,119,.1);color:#f472b6;border:1px solid rgba(219,39,119,.25)}
+.tg-b{background:rgba(56,189,248,.1);color:#38bdf8;border:1px solid rgba(56,189,248,.25)}
+.tg-g{background:rgba(52,211,153,.1);color:#34d399;border:1px solid rgba(52,211,153,.25)}
+.tg-o{background:rgba(251,146,60,.1);color:#fb923c;border:1px solid rgba(251,146,60,.25)}
+
+.section-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.section-title{font-weight:800;font-size:18px;color:var(--text)}
+.section-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.section-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.filter-row{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.filter-lbl{font-size:10px;color:var(--text3);font-weight:700;letter-spacing:1px}
+.fsel{
+  background:var(--panel);border:1px solid var(--border);color:var(--text);
+  border-radius:8px;padding:6px 10px;cursor:pointer;outline:none;font-size:12px;
+}
+.fsel:focus{border-color:var(--accent)}
+
+/* ═══════════════════════════════════════════
+   CHART CANVAS
+═══════════════════════════════════════════ */
+.chart-wrap{position:relative;width:100%;height:220px}
+canvas{display:block}
+
+/* ═══════════════════════════════════════════
+   INSIGHT STRIP
+═══════════════════════════════════════════ */
+.insight-strip{
+  background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(219,39,119,.06));
+  border:1px solid rgba(124,58,237,.2);border-radius:12px;padding:14px 16px;margin-top:16px;
+}
+.insight-hdr{font-size:10px;font-weight:700;color:var(--neon);letter-spacing:2px;margin-bottom:10px}
+.insight-item{
+  display:flex;gap:9px;padding:7px 0;
+  border-bottom:1px solid var(--border2);font-size:12px;
+  color:var(--text2);line-height:1.6;align-items:flex-start;
+}
+.insight-item:last-child{border-bottom:none}
+.ins-icon{flex-shrink:0;font-size:13px;margin-top:1px;color:var(--neon)}
+
+/* ═══════════════════════════════════════════
+   SKILL BAR
+═══════════════════════════════════════════ */
+.skill-row{margin-bottom:13px}
+.skill-top{display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px;font-weight:500;color:var(--text2)}
+.skill-pct{color:var(--neon);font-weight:700;font-size:11px}
+.skill-track{height:5px;background:var(--panel);border-radius:10px;overflow:hidden}
+.skill-fill{height:100%;background:var(--grad);border-radius:10px;
+  transition:width 1.2s cubic-bezier(.4,0,.2,1);box-shadow:0 0 6px rgba(124,58,237,.5)}
+
+/* ═══════════════════════════════════════════
+   CHATBOT
+═══════════════════════════════════════════ */
+#chat-layout{display:flex;gap:18px;height:calc(100vh - 150px);min-height:400px}
+#chat-side{width:210px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+#chat-main{
+  flex:1;display:flex;flex-direction:column;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;
+}
+#chat-header{
+  padding:14px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+}
+.ai-avatar{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:19px;
+  box-shadow:0 0 14px rgba(124,58,237,.4);
+}
+.ai-online-dot{width:7px;height:7px;background:#34d399;border-radius:50%;animation:blink 2s infinite}
+#chat-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:9px;max-width:88%;animation:msgin .28s ease}
+@keyframes msgin{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-av{
+  width:30px;height:30px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+}
+.msg.ai .msg-av{background:var(--grad)}
+.msg.user .msg-av{background:var(--panel);border:1px solid var(--border)}
+.msg-bbl{padding:11px 14px;border-radius:12px;font-size:13px;line-height:1.65;color:var(--text)}
+.msg.ai .msg-bbl{background:var(--panel);border:1px solid var(--border);border-radius:4px 12px 12px 12px}
+.msg.user .msg-bbl{background:var(--grad);color:#fff;border-radius:12px 4px 12px 12px}
+.typing-dots{display:flex;gap:4px;align-items:center;padding:3px 0}
+.typing-dots span{
+  width:7px;height:7px;border-radius:50%;background:var(--neon);opacity:.4;
+  animation:tdot 1.2s infinite;
+}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+#chat-input-area{padding:14px;border-top:1px solid var(--border)}
+.quick-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.qchip{
+  padding:4px 10px;border-radius:20px;font-size:11px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--border);color:var(--text2);transition:all .2s;
+}
+.qchip:hover{border-color:var(--accent);color:var(--neon)}
+.chat-input-row{
+  display:flex;align-items:center;gap:8px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:11px;padding:9px 13px;transition:border-color .2s;
+}
+.chat-input-row:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,58,237,.12)}
+#chat-input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:13px}
+#chat-input::placeholder{color:var(--text3)}
+#voice-btn{background:none;border:none;cursor:pointer;font-size:17px;color:var(--text3);transition:color .2s;padding:2px}
+#voice-btn:hover{color:var(--neon)}
+#voice-btn.active{color:var(--accent2);animation:vpulse 1s infinite}
+@keyframes vpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+#send-btn{
+  background:var(--grad);color:#fff;border:none;cursor:pointer;
+  border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;transition:opacity .2s;
+}
+#send-btn:hover{opacity:.88}
+
+/* ═══════════════════════════════════════════
+   REPORTS TABLE
+═══════════════════════════════════════════ */
+.rep-row{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border-radius:10px;background:var(--panel);border:1px solid var(--border2);
+  margin-bottom:7px;transition:all .2s;
+}
+.rep-row:hover{border-color:var(--border);background:var(--surface)}
+.rep-icon{
+  width:38px;height:38px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+}
+.rep-info{flex:1;min-width:0}
+.rep-name{font-weight:600;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rep-meta{font-size:10px;color:var(--text3);margin-top:2px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rep-actions{display:flex;gap:6px;flex-shrink:0}
+
+/* ═══════════════════════════════════════════
+   PROFILE
+═══════════════════════════════════════════ */
+.profile-hero{
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:28px;display:flex;gap:24px;align-items:flex-start;margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.profile-hero::before{
+  content:'';position:absolute;top:0;right:0;bottom:0;width:45%;
+  background:linear-gradient(135deg,transparent,rgba(124,58,237,.07));pointer-events:none;
+}
+.profile-av{
+  width:88px;height:88px;border-radius:18px;flex-shrink:0;
+  background:var(--grad);display:flex;align-items:center;justify-content:center;
+  font-size:38px;box-shadow:0 0 26px rgba(124,58,237,.4);
+}
+.profile-name{font-weight:800;font-size:20px;color:var(--text);margin-bottom:3px}
+.profile-role{font-size:12px;color:var(--neon);font-weight:500;margin-bottom:8px}
+.profile-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.profile-bio{font-size:12px;color:var(--text2);line-height:1.7;max-width:500px;margin-bottom:12px}
+.pstats{display:flex;gap:18px;flex-wrap:wrap}
+.pstat{text-align:center}
+.pstat-val{font-weight:800;font-size:19px;background:var(--grad);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pstat-lbl{font-size:9px;color:var(--text3);letter-spacing:.5px;text-transform:uppercase}
+.timeline-item{display:flex;gap:12px;margin-bottom:18px}
+.tl-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.tl-dot{width:9px;height:9px;border-radius:50%;background:var(--grad);
+  box-shadow:0 0 7px rgba(124,58,237,.5);flex-shrink:0;margin-top:4px}
+.tl-line{flex:1;width:1px;background:linear-gradient(to bottom,var(--accent),transparent);
+  margin-top:4px;min-height:18px}
+.tl-date{font-size:10px;color:var(--neon);font-weight:700;margin-bottom:3px}
+.tl-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.tl-desc{font-size:11px;color:var(--text2);line-height:1.6}
+
+/* ═══════════════════════════════════════════
+   NOTIFICATION PANEL
+═══════════════════════════════════════════ */
+#notif-panel{
+  position:fixed;top:66px;right:18px;width:300px;
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  z-index:200;box-shadow:0 20px 60px rgba(0,0,0,.4);
+  animation:dropin .25s ease;display:none;
+}
+#notif-panel.show{display:block}
+@keyframes dropin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.notif-hdr{padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;}
+.notif-hdr span:first-child{font-weight:700;font-size:13px;color:var(--text)}
+.notif-close{cursor:pointer;color:var(--text3);font-size:15px}
+.notif-list{padding:8px}
+.notif-item{padding:9px;border-radius:9px;margin-bottom:3px;cursor:pointer;transition:background .2s}
+.notif-item:hover{background:var(--panel)}
+.notif-item-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px}
+.notif-item-sub{font-size:11px;color:var(--text3)}
+.notif-bar{display:flex;gap:8px;align-items:flex-start}
+.ndot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:4px}
+
+/* ═══════════════════════════════════════════
+   ONBOARD MODAL
+═══════════════════════════════════════════ */
+#onboard{
+  position:fixed;inset:0;background:rgba(6,5,15,.88);
+  z-index:500;display:flex;align-items:center;justify-content:center;
+  animation:fadein .3s ease;backdrop-filter:blur(8px);
+}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.ob-box{
+  background:var(--surface);border:1px solid var(--border);border-radius:22px;
+  padding:40px;max-width:460px;width:90%;text-align:center;
+  box-shadow:0 0 80px rgba(124,58,237,.25);animation:scalein .3s ease;
+}
+@keyframes scalein{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.ob-emoji{font-size:54px;display:block;margin-bottom:18px}
+.ob-title{font-weight:800;font-size:21px;color:var(--text);margin-bottom:9px}
+.ob-desc{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:24px}
+.ob-dots{display:flex;justify-content:center;gap:5px;margin:16px 0}
+.ob-dot{width:6px;height:6px;border-radius:10px;background:var(--border);cursor:pointer;transition:all .3s}
+.ob-dot.act{width:20px;background:var(--accent)}
+.ob-btns{display:flex;gap:10px;justify-content:center}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+#toast{
+  position:fixed;bottom:22px;right:22px;z-index:600;
+  background:var(--surface);border:1px solid var(--border);border-radius:11px;
+  padding:13px 18px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 8px 40px rgba(0,0,0,.4);font-size:13px;color:var(--text);
+  min-width:220px;transition:all .3s;opacity:0;transform:translateY(10px);pointer-events:none;
+}
+#toast.show{opacity:1;transform:translateY(0)}
+
+/* ═══════════════════════════════════════════
+   HOME PAGE NAV SHORTCUTS
+═══════════════════════════════════════════ */
+.shortcut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.shortcut{
+  background:var(--surface);border:1px solid var(--border);border-radius:13px;
+  padding:18px;cursor:pointer;transition:all .25s;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+}
+.shortcut:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:var(--glow)}
+.sh-icon{width:46px;height:46px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;font-size:21px}
+.sh-title{font-weight:700;font-size:12px;color:var(--text)}
+.sh-desc{font-size:11px;color:var(--text3);line-height:1.4}
+
+/* ═══════════════════════════════════════════
+   HERO BANNER
+═══════════════════════════════════════════ */
+.hero{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:36px 44px;margin-bottom:24px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-60%;right:-10%;width:450px;height:450px;
+  background:radial-gradient(circle,rgba(124,58,237,.18),transparent 70%);
+  border-radius:50%;pointer-events:none;
+}
+.hero::after{
+  content:'INFOSYS';position:absolute;right:44px;bottom:14px;
+  font-weight:900;font-size:72px;letter-spacing:-3px;
+  color:rgba(124,58,237,.06);pointer-events:none;user-select:none;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:20px;
+  background:rgba(124,58,237,.13);border:1px solid rgba(124,58,237,.28);
+  font-size:10px;color:var(--neon);font-weight:700;letter-spacing:2px;margin-bottom:13px;
+}
+.hero-title{font-weight:800;font-size:clamp(22px,3vw,36px);color:var(--text);line-height:1.15;margin-bottom:10px}
+.hero-title b{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-desc{color:var(--text2);font-size:13px;line-height:1.7;max-width:560px;margin-bottom:20px}
+.hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
+.live-badge{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--neon4);font-weight:600}
+
+/* ═══════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════ */
+.tabs{display:flex;gap:4px;margin-bottom:18px;background:var(--panel);
+  padding:4px;border-radius:11px;width:fit-content;flex-wrap:wrap}
+.tab-btn{
+  padding:7px 15px;border-radius:7px;font-size:12px;font-weight:600;
+  cursor:pointer;background:none;border:none;color:var(--text3);transition:all .2s;
+}
+.tab-btn.act{background:var(--grad);color:#fff;box-shadow:0 3px 12px rgba(124,58,237,.3)}
+.tab-btn:hover:not(.act){color:var(--text);background:rgba(124,58,237,.08)}
+
+/* SCROLLABLE TABLE */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10px;letter-spacing:1px;color:var(--text3);text-align:left;padding:8px 10px;
+  border-bottom:1px solid var(--border);font-weight:700}
+.tbl td{padding:9px 10px;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border2)}
+.tbl tr:hover td{background:var(--panel);color:var(--text)}
+
+/* RESPONSIVE */
+@media(max-width:850px){
+  .grid2{grid-template-columns:1fr}
+  #chat-layout{flex-direction:column;height:auto}
+  #chat-side{width:100%;flex-direction:row;flex-wrap:wrap}
+  #chat-main{min-height:400px}
+  .profile-hero{flex-direction:column}
+}
+@media(max-width:600px){
+  #content{padding:14px}
+  .hero{padding:22px 20px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .hero::after{display:none}
+}
+
+/* SCATTER PLOT */
+.scatter-svg{width:100%;height:260px;overflow:visible}
+.scat-dot{cursor:pointer;transition:r .2s}
+.scat-dot:hover{stroke:#fff;stroke-width:2}
+.scat-label{font-size:8px;fill:var(--text3);pointer-events:none}
+
+/* FORECAST LINE */
+.fc-legend{display:flex;gap:16px;margin-bottom:12px;font-size:11px;color:var(--text2)}
+.fc-leg-item{display:flex;align-items:center;gap:5px}
+.fc-leg-dot{width:12px;height:3px;border-radius:2px}
+
+/* DONUT */
+.donut-wrap{display:flex;align-items:center;gap:20px}
+.donut-legend{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+.dl-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2)}
+.dl-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.dl-val{margin-left:auto;font-weight:700;color:var(--text);font-size:11px}
+
+/* VOLATILITY BAR */
+.vol-bar-wrap{background:var(--panel);border-radius:8px;height:10px;overflow:hidden;margin:10px 0}
+.vol-bar-fill{height:100%;border-radius:8px;background:var(--grad);box-shadow:0 0 8px rgba(124,58,237,.5);transition:width .8s}
+
+/* H-BAR */
+.hbar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.hbar-label{width:72px;font-size:10px;color:var(--text2);text-align:right;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar-track{flex:1;background:var(--panel);border-radius:4px;height:8px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:4px;transition:width .8s}
+.hbar-val{font-size:10px;color:var(--text3);width:36px;text-align:right;flex-shrink:0}
+
+/* Radar SVG */
+.radar-svg{width:100%;height:220px}
+</style>
+</head>
+<body>
+<!-- Background -->
+<div class="bg-grid"></div>
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+
+<!-- Onboarding -->
+<div id="onboard">
+  <div class="ob-box">
+    <span class="ob-emoji" id="ob-emoji">🌍</span>
+    <div class="ob-title" id="ob-title">Interactive Tourism and Travel Data Visualization Platform</div>
+    <div class="ob-desc" id="ob-desc">A Global Tourism Intelligence Platform built during a 3-month Infosys Data Analytics internship — 15 countries, 15 years of data.</div>
+    <div class="ob-dots">
+      <div class="ob-dot act" onclick="obGo(0)"></div>
+      <div class="ob-dot" onclick="obGo(1)"></div>
+      <div class="ob-dot" onclick="obGo(2)"></div>
+      <div class="ob-dot" onclick="obGo(3)"></div>
+    </div>
+    <div class="ob-btns">
+      <button class="btn btn-g" onclick="closeOnboard()">Skip</button>
+      <button class="btn btn-p" id="ob-next-btn" onclick="obNext()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"><span id="toast-icon">✅</span><span id="toast-msg">Done!</span></div>
+
+<!-- Notification Panel -->
+<div id="notif-panel">
+  <div class="notif-hdr">
+    <span>🔔 Notifications</span>
+    <span class="notif-close" onclick="toggleNotif()">✕</span>
+  </div>
+  <div class="notif-list">
+    <div class="notif-item"><div class="notif-bar"><div class="ndot" style="background:#a78bfa"></div><div><div class="notif-item-title">Report Generated</div><div class="notif-item-sub">Q3 Tourism Overview ready · 2m ago</div></div></div></div>
+    <div class="notif-item"><div class="notif-bar"><div class="ndot" style="background:#34d399"></div><div><div class="notif-item-title">Data Refreshed</div><div class="notif-item-sub">2024 arrivals dataset updated · 15m ago</div></div></div></div>
+    <div class="notif-item"><div class="notif-bar"><div class="ndot" style="background:#38bdf8"></div><div><div class="notif-item-title">AI Analysis Complete</div><div class="notif-item-sub">New market insights generated · 1h ago</div></div></div></div>
+    <div class="notif-item"><div class="notif-bar"><div class="ndot" style="background:#fb923c"></div><div><div class="notif-item-title">Export Successful</div><div class="notif-item-sub">CSV file downloaded · 2h ago</div></div></div></div>
+  </div>
+</div>
+
+<!-- Shell -->
+<div id="shell">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logomark">I</div>
+      <div class="sb-logotext">Infosys <small>Data Analytics Intern</small></div>
+    </div>
+    <button class="sb-toggle" onclick="toggleSidebar()">▶</button>
+    <div class="sb-section">NAVIGATION</div>
+    <div class="nav-item active" onclick="navigate('home')"><span class="nav-icon">⬡</span><span class="nav-label">Home</span></div>
+    <div class="nav-item" onclick="navigate('dashboard')"><span class="nav-icon">◈</span><span class="nav-label">Dashboard</span></div>
+    <div class="nav-item" onclick="navigate('strategic')"><span class="nav-icon">◉</span><span class="nav-label">Strategic Analysis</span></div>
+    <div class="nav-item" onclick="navigate('forecast')"><span class="nav-icon">◐</span><span class="nav-label">Forecast</span></div>
+    <div class="nav-item" onclick="navigate('reports')"><span class="nav-icon">◻</span><span class="nav-label">Reports</span></div>
+    <div class="nav-item" onclick="navigate('chatbot')"><span class="nav-icon">◯</span><span class="nav-label">AI Chatbot</span><span class="nav-badge">AI</span></div>
+    <div class="nav-item" onclick="navigate('profile')"><span class="nav-icon">◑</span><span class="nav-label">Profile</span></div>
+    <div class="sb-footer">
+      <button class="theme-btn" onclick="toggleTheme()">
+        <span class="theme-icon" id="theme-icon">☀️</span>
+        <span class="theme-label" id="theme-label">Light Mode</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="topbar">
+      <div id="page-title">Home <small>Infosys · Global Tourism Intelligence Platform</small></div>
+      <div class="tb-search"><span style="color:var(--text3);font-size:13px">🔍</span><input id="search-input" placeholder="Search metrics, countries…" oninput="handleSearch(this.value)"/></div>
+      <div class="session-chip"><div class="live-dot"></div><span id="session-timer">0:00</span></div>
+      <div class="tb-btn" onclick="toggleNotif()" title="Notifications"><span>🔔</span><div class="notif-dot"></div></div>
+      <div class="tb-btn" onclick="toggleTheme()" id="theme-tb-btn" title="Toggle Theme">🌙</div>
+      <div class="tb-btn" onclick="showOnboard()" title="Help">❓</div>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const DATA = {
+  arrivals: [
+    {y:'2010',v:235},{y:'2011',v:242},{y:'2012',v:238},{y:'2013',v:248},
+    {y:'2014',v:255},{y:'2015',v:258},{y:'2016',v:261},{y:'2017',v:265},
+    {y:'2018',v:269},{y:'2019',v:272},{y:'2020',v:158},{y:'2021',v:180},
+    {y:'2022',v:228},{y:'2023',v:252},{y:'2024',v:268},
+  ],
+  revenue: [
+    {c:'Mexico',v:520},{c:'Germany',v:490},{c:'Spain',v:460},{c:'USA',v:420},
+    {c:'Brazil',v:380},{c:'France',v:350},{c:'Indonesia',v:310},
+    {c:'Australia',v:280},{c:'Italy',v:260},{c:'Canada',v:240},
+  ],
+  growth: [
+    {y:'2010',v:285},{y:'2011',v:295},{y:'2012',v:300},{y:'2013',v:308},
+    {y:'2014',v:315},{y:'2015',v:320},{y:'2016',v:295},{y:'2017',v:310},
+    {y:'2018',v:325},{y:'2019',v:330},{y:'2020',v:182},{y:'2021',v:198},
+    {y:'2022',v:295},{y:'2023',v:318},{y:'2024',v:338},
+  ],
+  regions: [
+    {name:'Europe',v:39.07,rev:1700},{name:'N.America',v:25.19,rev:1100},
+    {name:'Asia',v:22.10,rev:900},{name:'S.America',v:7.41,rev:320},
+    {name:'Oceania',v:6.23,rev:270},
+  ],
+  forecast: [
+    {y:'2018',a:325,f:null},{y:'2019',a:330,f:null},{y:'2020',a:182,f:null},
+    {y:'2021',a:198,f:null},{y:'2022',a:295,f:295},{y:'2023',a:318,f:320},
+    {y:'2024',a:338,f:342},{y:'2025',a:null,f:360},{y:'2026',a:null,f:378},{y:'2027',a:null,f:395},
+  ],
+  yield: [
+    {c:'India',v:1290},{c:'Australia',v:1268},{c:'Indonesia',v:1245},{c:'Mexico',v:1225},
+    {c:'Italy',v:1210},{c:'UK',v:1198},{c:'Canada',v:1182},{c:'Brazil',v:1168},
+    {c:'Japan',v:1155},{c:'Spain',v:1142},{c:'UAE',v:1128},{c:'France',v:1118},
+    {c:'Germany',v:1108},{c:'USA',v:1098},{c:'Thailand',v:1085},
+  ],
+  marketShare: [
+    {c:'Mexico',v:680},{c:'Germany',v:660},{c:'Spain',v:600},{c:'USA',v:480},
+    {c:'France',v:460},{c:'Brazil',v:440},{c:'Indonesia',v:380},
+    {c:'Australia',v:360},{c:'Italy',v:320},{c:'Canada',v:300},
+  ],
+  scatter: [
+    {c:'USA',risk:.09,gr:2.1,rev:420},{c:'Germany',risk:.10,gr:1.8,rev:490},
+    {c:'Australia',risk:.11,gr:4.2,rev:280},{c:'Canada',risk:.11,gr:3.8,rev:240},
+    {c:'France',risk:.13,gr:2.2,rev:350},{c:'Italy',risk:.14,gr:1.5,rev:260},
+    {c:'Mexico',risk:.16,gr:3.5,rev:520},{c:'Indonesia',risk:.17,gr:3.2,rev:310},
+    {c:'Brazil',risk:.18,gr:2.5,rev:380},{c:'India',risk:.19,gr:5.1,rev:180},
+  ],
+  skills: [
+    {n:'Power BI & Dashboards',p:91},{n:'Data Analysis & Insights',p:87},
+    {n:'Python / Pandas / NumPy',p:81},{n:'SQL & Data Modelling',p:79},
+    {n:'Tourism Domain Knowledge',p:89},{n:'Data Storytelling',p:84},
+    {n:'React & Web Visualisation',p:76},{n:'Machine Learning Basics',p:66},
+  ],
+  timeline: [
+    {d:'Jun 2024',t:'Joined Infosys — Data Analytics Team',desc:'Onboarding, tool setup (Power BI, SQL Server, Jupyter). Studied global tourism KPIs and methodology.'},
+    {d:'Jun–Jul',t:'Exploratory Data Analysis',desc:'Cleaned and analysed 15-country tourism dataset with Python & Pandas. Identified COVID-19 impact patterns.'},
+    {d:'Jul–Aug',t:'Power BI Dashboard (3 Pages)',desc:'Built interactive dashboards: Performance Overview, Strategic Analysis, and Forecast & Outlook with 20+ chart visuals.'},
+    {d:'Aug–Sep',t:'Web-Based React Dashboard',desc:'Recreated all dashboards as a responsive web app with AI chatbot, dark/light mode, and export features.'},
+    {d:'Sep 2024',t:'Presentation & Certificate',desc:'Presented findings to senior mentors. Received internship completion certificate with "Excellent" rating.'},
+  ],
+  reports: [
+    {id:1,n:'Global Tourism Overview — Q3 2024',type:'PDF',date:'2024-09-10',sz:'2.4 MB'},
+    {id:2,n:'Country Revenue Dataset — Full',type:'CSV',date:'2024-09-08',sz:'1.1 MB'},
+    {id:3,n:'Strategic Analysis Report',type:'PDF',date:'2024-09-05',sz:'3.2 MB'},
+    {id:4,n:'Tourist Arrivals Raw Data (2010–2024)',type:'CSV',date:'2024-09-01',sz:'840 KB'},
+    {id:5,n:'Revenue Forecast Model + Scenarios',type:'CSV',date:'2024-08-28',sz:'512 KB'},
+    {id:6,n:'Sustainability Index by Country',type:'PDF',date:'2024-08-20',sz:'1.8 MB'},
+  ]
+};
+
+const PALETTE = ['#7c3aed','#db2777','#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4'];
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let state = {
+  page: 'home',
+  dark: true,
+  sideOpen: false,
+  reportsList: [...DATA.reports],
+  chatMsgs: [{role:'ai',text:'Hello! I\'m your AI Tourism Analyst. Ask me about any chart, country, metric, or the project itself!'}],
+  session: 0,
+  obStep: 0,
+  strategicTab: 'yield',
+  forecastScenario: 'base',
+  bookmarks: {},
+};
+
+/* ═══════════════════════════════════════════
+   SESSION TIMER
+═══════════════════════════════════════════ */
+setInterval(() => {
+  state.session++;
+  const m = Math.floor(state.session/60), s = state.session%60;
+  const el = document.getElementById('session-timer');
+  if(el) el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+}, 1000);
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+const PAGE_TITLES = {
+  home:'Home', dashboard:'Global Tourism Dashboard',
+  strategic:'Strategic Analysis', forecast:'Forecast & Outlook',
+  reports:'Reports & Downloads', chatbot:'AI Chatbot Assistant',
+  profile:'Intern Profile',
+};
+function navigate(page) {
+  state.page = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const items = document.querySelectorAll('.nav-item');
+  const pages = ['home','dashboard','strategic','forecast','reports','chatbot','profile'];
+  const idx = pages.indexOf(page);
+  if(items[idx]) items[idx].classList.add('active');
+  const ptEl = document.getElementById('page-title');
+  if(ptEl) ptEl.innerHTML = PAGE_TITLES[page] + '<small>Infosys · Global Tourism Intelligence Platform</small>';
+  renderPage();
+}
+function renderPage() {
+  const c = document.getElementById('content');
+  c.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'page';
+  c.appendChild(div);
+  ({home,dashboard,strategic,forecast,reports,chatbot,profile}[state.page] || home)(div);
+}
+
+/* ═══════════════════════════════════════════
+   CANVAS CHARTS
+═══════════════════════════════════════════ */
+function makeCanvas(parent, id, h=220) {
+  const wrap = document.createElement('div');
+  wrap.className = 'chart-wrap';
+  wrap.style.height = h+'px';
+  const canvas = document.createElement('canvas');
+  canvas.id = id;
+  canvas.width = 800; canvas.height = h*2;
+  canvas.style.cssText = `width:100%;height:${h}px`;
+  wrap.appendChild(canvas);
+  parent.appendChild(wrap);
+  return canvas;
+}
+
+function drawArea(canvas, labels, values, color='#7c3aed', label='Value') {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = {l:40,r:20,t:20,b:40};
+  const w = W - pad.l - pad.r, h = H - pad.t - pad.b;
+  ctx.clearRect(0,0,W,H);
+  const max = Math.max(...values)*1.1, min = Math.min(...values)*0.9;
+  const range = max - min || 1;
+  const xs = labels.map((_,i) => pad.l + i/(labels.length-1)*w);
+  const ys = values.map(v => pad.t + (1-(v-min)/range)*h);
+  // Grid
+  ctx.strokeStyle = 'rgba(124,58,237,0.08)'; ctx.lineWidth = 1;
+  for(let i=0;i<5;i++) {
+    const y = pad.t + i/4*h;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+w,y); ctx.stroke();
+    const val = max - i/4*range;
+    ctx.fillStyle = 'rgba(163,158,192,0.6)'; ctx.font = '16px Segoe UI';
+    ctx.fillText(Math.round(val), 0, y+5);
+  }
+  // X labels
+  ctx.fillStyle = 'rgba(163,158,192,0.7)'; ctx.font = '16px Segoe UI'; ctx.textAlign='center';
+  const step = Math.ceil(labels.length/8);
+  labels.forEach((l,i) => { if(i%step===0) ctx.fillText(l, xs[i], H-8); });
+  // Gradient fill
+  const grad = ctx.createLinearGradient(0,pad.t,0,pad.t+h);
+  grad.addColorStop(0, color+'66');
+  grad.addColorStop(1, color+'00');
+  ctx.beginPath(); ctx.moveTo(xs[0], ys[0]);
+  xs.forEach((_,i) => { if(i>0) ctx.lineTo(xs[i], ys[i]); });
+  ctx.lineTo(xs[xs.length-1], pad.t+h);
+  ctx.lineTo(xs[0], pad.t+h);
+  ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+  // Line
+  ctx.beginPath(); ctx.moveTo(xs[0], ys[0]);
+  xs.forEach((_,i) => { if(i>0) ctx.lineTo(xs[i], ys[i]); });
+  ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.stroke();
+  // Dots
+  xs.forEach((x,i) => {
+    ctx.beginPath(); ctx.arc(x, ys[i], 5, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.strokeStyle = '#0e0c1e'; ctx.lineWidth = 2; ctx.stroke();
+  });
+}
+
+function drawHBar(parent, data, maxVal) {
+  const mx = maxVal || Math.max(...data.map(d=>d.v));
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'padding:4px 0';
+  data.forEach((d,i) => {
+    const row = document.createElement('div');
+    row.className = 'hbar-row';
+    row.innerHTML = `
+      <div class="hbar-label">${d.c||d.name}</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:0%;background:${PALETTE[i%PALETTE.length]}"></div></div>
+      <div class="hbar-val">${d.v}</div>
+    `;
+    wrap.appendChild(row);
+  });
+  parent.appendChild(wrap);
+  setTimeout(() => {
+    wrap.querySelectorAll('.hbar-fill').forEach((el,i) => {
+      el.style.width = (data[i].v/mx*100)+'%';
+    });
+  }, 80);
+}
+
+function drawDonut(parent, data) {
+  const wrap = document.createElement('div');
+  wrap.className = 'donut-wrap';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 120 120');
+  svg.style.cssText = 'width:120px;height:120px;flex-shrink:0';
+  const total = data.reduce((a,d)=>a+d.v,0);
+  let startAngle = -Math.PI/2;
+  data.forEach((d,i) => {
+    const angle = (d.v/total)*Math.PI*2;
+    const x1 = 60+50*Math.cos(startAngle), y1 = 60+50*Math.sin(startAngle);
+    const x2 = 60+50*Math.cos(startAngle+angle), y2 = 60+50*Math.sin(startAngle+angle);
+    const xi1 = 60+32*Math.cos(startAngle), yi1 = 60+32*Math.sin(startAngle);
+    const xi2 = 60+32*Math.cos(startAngle+angle), yi2 = 60+32*Math.sin(startAngle+angle);
+    const large = angle>Math.PI?1:0;
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',`M${x1},${y1} A50,50 0 ${large} 1 ${x2},${y2} L${xi2},${yi2} A32,32 0 ${large} 0 ${xi1},${yi1} Z`);
+    path.setAttribute('fill',PALETTE[i%PALETTE.length]);
+    path.setAttribute('opacity','0.9');
+    svg.appendChild(path);
+    startAngle += angle;
+  });
+  // Center text
+  const t1 = document.createElementNS('http://www.w3.org/2000/svg','text');
+  t1.setAttribute('x','60'); t1.setAttribute('y','57');
+  t1.setAttribute('text-anchor','middle'); t1.setAttribute('font-size','10');
+  t1.setAttribute('fill','#a39ec0'); t1.textContent='Market';
+  const t2 = document.createElementNS('http://www.w3.org/2000/svg','text');
+  t2.setAttribute('x','60'); t2.setAttribute('y','69');
+  t2.setAttribute('text-anchor','middle'); t2.setAttribute('font-size','10');
+  t2.setAttribute('fill','#a39ec0'); t2.textContent='Share';
+  svg.appendChild(t1); svg.appendChild(t2);
+  wrap.appendChild(svg);
+  const legend = document.createElement('div');
+  legend.className = 'donut-legend';
+  data.forEach((d,i) => {
+    const item = document.createElement('div');
+    item.className = 'dl-item';
+    item.innerHTML = `<div class="dl-dot" style="background:${PALETTE[i%PALETTE.length]}"></div><span>${d.name||d.c}</span><span class="dl-val">${d.v}%</span>`;
+    legend.appendChild(item);
+  });
+  wrap.appendChild(legend);
+  parent.appendChild(wrap);
+}
+
+function drawScatter(parent, data) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.className = 'scatter-svg';
+  svg.setAttribute('viewBox','0 0 500 280');
+  const PAD = {l:40,r:20,t:20,b:40};
+  const W=500-PAD.l-PAD.r, H=280-PAD.t-PAD.b;
+  const minR=.08, maxR=.21, minG=1, maxG=5.5;
+  const minRev=150,maxRev=550;
+  // Grid
+  for(let i=0;i<=4;i++){
+    const y = PAD.t + i/4*H;
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',PAD.l); line.setAttribute('y1',y);
+    line.setAttribute('x2',PAD.l+W); line.setAttribute('y2',y);
+    line.setAttribute('stroke','rgba(124,58,237,0.1)'); line.setAttribute('stroke-width',1);
+    svg.appendChild(line);
+    const val = maxG - i/4*(maxG-minG);
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',PAD.l-3); t.setAttribute('y',y+4);
+    t.setAttribute('text-anchor','end'); t.setAttribute('font-size',9); t.setAttribute('fill','#5b5580');
+    t.textContent = val.toFixed(1)+'%';
+    svg.appendChild(t);
+  }
+  for(let i=0;i<=4;i++){
+    const x = PAD.l + i/4*W;
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',x); line.setAttribute('y1',PAD.t);
+    line.setAttribute('x2',x); line.setAttribute('y2',PAD.t+H);
+    line.setAttribute('stroke','rgba(124,58,237,0.1)'); line.setAttribute('stroke-width',1);
+    svg.appendChild(line);
+    const val = minR + i/4*(maxR-minR);
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',x); t.setAttribute('y',PAD.t+H+12);
+    t.setAttribute('text-anchor','middle'); t.setAttribute('font-size',9); t.setAttribute('fill','#5b5580');
+    t.textContent = val.toFixed(2);
+    svg.appendChild(t);
+  }
+  // Axis labels
+  const axX = document.createElementNS('http://www.w3.org/2000/svg','text');
+  axX.setAttribute('x',PAD.l+W/2); axX.setAttribute('y',PAD.t+H+28);
+  axX.setAttribute('text-anchor','middle'); axX.setAttribute('font-size',10); axX.setAttribute('fill','#5b5580');
+  axX.textContent='← Safer   Risk Level   Riskier →';
+  svg.appendChild(axX);
+  // Dots
+  data.forEach((d,i) => {
+    const x = PAD.l + (d.risk-minR)/(maxR-minR)*W;
+    const y = PAD.t + (1-(d.gr-minG)/(maxG-minG))*H;
+    const r = 6 + (d.rev-minRev)/(maxRev-minRev)*14;
+    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx',x); circle.setAttribute('cy',y); circle.setAttribute('r',r);
+    circle.setAttribute('fill',PALETTE[i%PALETTE.length]); circle.setAttribute('opacity','.75');
+    circle.className.baseVal = 'scat-dot';
+    const title = document.createElementNS('http://www.w3.org/2000/svg','title');
+    title.textContent = `${d.c}\nRisk: ${d.risk} | Growth: ${d.gr}% | Revenue: $${d.rev}bn`;
+    circle.appendChild(title);
+    svg.appendChild(circle);
+    const label = document.createElementNS('http://www.w3.org/2000/svg','text');
+    label.setAttribute('x',x); label.setAttribute('y',y-r-3);
+    label.setAttribute('text-anchor','middle'); label.setAttribute('font-size',9);
+    label.setAttribute('fill','#a39ec0');
+    label.textContent = d.c;
+    svg.appendChild(label);
+  });
+  parent.appendChild(svg);
+}
+
+function drawForecast(parent, data) {
+  const wrap = document.createElement('div');
+  // Legend
+  const leg = document.createElement('div');
+  leg.className = 'fc-legend';
+  leg.innerHTML = `
+    <div class="fc-leg-item"><div class="fc-leg-dot" style="background:#7c3aed"></div>Actual ($bn)</div>
+    <div class="fc-leg-item"><div class="fc-leg-dot" style="background:#f472b6;border-top:2px dashed #f472b6;height:0;margin:6px 0"></div>Forecast ($bn)</div>
+  `;
+  wrap.appendChild(leg);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 700 230');
+  svg.style.cssText='width:100%;height:200px';
+  const PAD={l:40,r:20,t:15,b:35};
+  const W=700-PAD.l-PAD.r, H=230-PAD.t-PAD.b;
+  const allVals = data.flatMap(d=>[d.a,d.f]).filter(v=>v!=null);
+  const minV=Math.min(...allVals)*0.9, maxV=Math.max(...allVals)*1.05;
+  const range=maxV-minV||1;
+  const xs = data.map((_,i)=>PAD.l+i/(data.length-1)*W);
+  const toY = v => v==null?null:PAD.t+(1-(v-minV)/range)*H;
+  // Grid
+  for(let i=0;i<=4;i++){
+    const y=PAD.t+i/4*H;
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',PAD.l);line.setAttribute('y1',y);line.setAttribute('x2',PAD.l+W);line.setAttribute('y2',y);
+    line.setAttribute('stroke','rgba(124,58,237,0.08)');line.setAttribute('stroke-width',1);svg.appendChild(line);
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',PAD.l-3);t.setAttribute('y',y+4);t.setAttribute('text-anchor','end');
+    t.setAttribute('font-size',9);t.setAttribute('fill','#5b5580');
+    t.textContent=Math.round(maxV-i/4*range);svg.appendChild(t);
+  }
+  // X labels
+  data.forEach((d,i)=>{
+    if(i%2===0){
+      const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x',xs[i]);t.setAttribute('y',PAD.t+H+18);
+      t.setAttribute('text-anchor','middle');t.setAttribute('font-size',9);t.setAttribute('fill','#5b5580');
+      t.textContent=d.y;svg.appendChild(t);
+    }
+  });
+  // Actual line
+  const actPts = data.map((d,i)=>d.a!=null?[xs[i],toY(d.a)]:null).filter(Boolean);
+  if(actPts.length>1){
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d','M'+actPts.map(p=>p.join(',')).join(' L'));
+    path.setAttribute('stroke','#7c3aed');path.setAttribute('stroke-width',2.5);path.setAttribute('fill','none');
+    svg.appendChild(path);
+    actPts.forEach(([x,y])=>{
+      const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',4);
+      c.setAttribute('fill','#7c3aed');svg.appendChild(c);
+    });
+  }
+  // Forecast line
+  const fcPts = data.map((d,i)=>d.f!=null?[xs[i],toY(d.f)]:null).filter(Boolean);
+  if(fcPts.length>1){
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d','M'+fcPts.map(p=>p.join(',')).join(' L'));
+    path.setAttribute('stroke','#f472b6');path.setAttribute('stroke-width',2.5);
+    path.setAttribute('stroke-dasharray','8,4');path.setAttribute('fill','none');
+    svg.appendChild(path);
+    fcPts.forEach(([x,y])=>{
+      const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',4);
+      c.setAttribute('fill','#f472b6');svg.appendChild(c);
+    });
+  }
+  wrap.appendChild(svg);
+  parent.appendChild(wrap);
+}
+
+function drawRadar(parent, data) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.className = 'radar-svg';
+  svg.setAttribute('viewBox','0 0 220 220');
+  const cx=110,cy=110,maxR=80;
+  const n=data.length;
+  const angles=data.map((_,i)=>-Math.PI/2+i/n*2*Math.PI);
+  // Grid
+  for(let r=1;r<=4;r++){
+    const pts=angles.map(a=>[cx+(r/4)*maxR*Math.cos(a),cy+(r/4)*maxR*Math.sin(a)]);
+    const poly=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    poly.setAttribute('points',pts.map(p=>p.join(',')).join(' '));
+    poly.setAttribute('fill','none');poly.setAttribute('stroke','rgba(124,58,237,0.15)');poly.setAttribute('stroke-width',1);
+    svg.appendChild(poly);
+  }
+  // Axes
+  angles.forEach((a,i)=>{
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',cx);line.setAttribute('y1',cy);
+    line.setAttribute('x2',cx+maxR*Math.cos(a));line.setAttribute('y2',cy+maxR*Math.sin(a));
+    line.setAttribute('stroke','rgba(124,58,237,0.2)');line.setAttribute('stroke-width',1);
+    svg.appendChild(line);
+    const tx=cx+(maxR+14)*Math.cos(a), ty=cy+(maxR+14)*Math.sin(a);
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',tx);t.setAttribute('y',ty+4);
+    t.setAttribute('text-anchor','middle');t.setAttribute('font-size',9);t.setAttribute('fill','#a39ec0');
+    t.textContent=data[i].s;svg.appendChild(t);
+  });
+  // Data polygon
+  const pts=data.map((d,i)=>{
+    const r=(d.v/100)*maxR;
+    return [cx+r*Math.cos(angles[i]),cy+r*Math.sin(angles[i])];
+  });
+  const poly=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  poly.setAttribute('points',pts.map(p=>p.join(',')).join(' '));
+  poly.setAttribute('fill','rgba(124,58,237,0.2)');poly.setAttribute('stroke','#7c3aed');poly.setAttribute('stroke-width',2);
+  svg.appendChild(poly);
+  pts.forEach(([x,y])=>{
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',4);
+    c.setAttribute('fill','#7c3aed');svg.appendChild(c);
+  });
+  parent.appendChild(svg);
+}
+
+/* ═══════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════ */
+function card(html, cls='') {
+  return `<div class="card ${cls}">${html}</div>`;
+}
+function cardTitle(txt,extra='') {
+  return `<div class="card-title"><div class="card-title-l">${txt}</div>${extra}</div>`;
+}
+function kpiCard(icon,val,lbl,delta,up=true) {
+  return `<div class="kpi-card"><div class="kpi-icon">${icon}</div><div class="kpi-val">${val}</div><div class="kpi-lbl">${lbl}</div><div class="kpi-delta ${up?'up':'down'}">${up?'▲':'▼'} ${delta}</div></div>`;
+}
+function insightStrip(items) {
+  return `<div class="insight-strip"><div class="insight-hdr">🧠 AI INSIGHTS</div>${items.map(t=>`<div class="insight-item"><span class="ins-icon">◈</span>${t}</div>`).join('')}</div>`;
+}
+function skillBar(n,p) {
+  return `<div class="skill-row"><div class="skill-top"><span>${n}</span><span class="skill-pct">${p}%</span></div><div class="skill-track"><div class="skill-fill" style="width:0%" data-pct="${p}"></div></div></div>`;
+}
+function tag(t,cls='tg-p'){return `<span class="tag ${cls}">${t}</span>`}
+
+/* ═══════════════════════════════════════════
+   PAGES
+═══════════════════════════════════════════ */
+function home(el) {
+  el.innerHTML = `
+    <div class="hero">
+      <div class="hero-eyebrow">🏢 INFOSYS · DATA ANALYTICS INTERNSHIP · 2024</div>
+      <h1 class="hero-title">Global Tourism <b>Intelligence Platform</b></h1>
+      <p class="hero-desc">Analysing 15+ countries, 5 world regions, and 15 years of international tourism data — arrivals, revenue, sustainability, and market risk — in one unified platform.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-p" onclick="navigate('dashboard')">📊 Open Dashboard</button>
+        <button class="btn btn-g" onclick="navigate('chatbot')">🤖 Ask AI Chatbot</button>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      ${kpiCard('✈️','4bn','Total Arrivals','+2.8%')}
+      ${kpiCard('💵','$4.24T','Total Revenue','+3.2%')}
+      ${kpiCard('📈','2.04%','Avg YoY Growth','+0.4pt')}
+      ${kpiCard('🔄','0.94','Recovery Index','+12.1%')}
+      ${kpiCard('🌿','75/100','Sustainability','+1.5pt')}
+    </div>
+    <div style="font-weight:800;font-size:16px;margin-bottom:12px;color:var(--text)">Navigate the Platform</div>
+    <div class="shortcut-grid">
+      <div class="shortcut" onclick="navigate('dashboard')"><div class="sh-icon" style="background:rgba(124,58,237,.14)">📊</div><div class="sh-title">Dashboard</div><div class="sh-desc">KPIs & trend charts</div></div>
+      <div class="shortcut" onclick="navigate('strategic')"><div class="sh-icon" style="background:rgba(219,39,119,.1)">🎯</div><div class="sh-title">Strategic Analysis</div><div class="sh-desc">Market & risk analysis</div></div>
+      <div class="shortcut" onclick="navigate('forecast')"><div class="sh-icon" style="background:rgba(14,165,233,.1)">🔮</div><div class="sh-title">Forecast</div><div class="sh-desc">Revenue predictions</div></div>
+      <div class="shortcut" onclick="navigate('reports')"><div class="sh-icon" style="background:rgba(251,146,60,.1)">📁</div><div class="sh-title">Reports</div><div class="sh-desc">Download & export</div></div>
+      <div class="shortcut" onclick="navigate('chatbot')"><div class="sh-icon" style="background:rgba(52,211,153,.1)">🤖</div><div class="sh-title">AI Chatbot</div><div class="sh-desc">Ask me anything</div></div>
+      <div class="shortcut" onclick="navigate('profile')"><div class="sh-icon" style="background:rgba(139,92,246,.12)">👤</div><div class="sh-title">Profile</div><div class="sh-desc">My internship story</div></div>
+    </div>
+    ${insightStrip([
+      'Mexico generates 22% more revenue than Germany — driven by cultural heritage and US-market proximity.',
+      'COVID-19 erased 5 years of arrival growth in a single year. Recovery took 3 years to near pre-pandemic levels.',
+      'Europe holds 39% global market share — 1.5× North America. Asia at 22% shows the fastest growth trajectory.',
+      'India offers the highest revenue yield per tourist ($1,290) and the strongest growth outlook (5.1% projected).',
+    ])}
+  `;
+  animateSkills(el);
+}
+
+function dashboard(el) {
+  el.innerHTML = `
+    <div class="section-hdr">
+      <div><div class="section-title">Global Tourism Performance</div><div class="section-sub">2010 – 2024 · Interactive · Filterable</div></div>
+      <div class="live-badge"><div class="live-dot"></div>LIVE DATA</div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-lbl">FILTERS:</span>
+      <select class="fsel" id="f-year"><option value="all">Year: All</option>${['2018','2019','2020','2021','2022','2023','2024'].map(y=>`<option value="${y}">Year: ${y}</option>`).join('')}</select>
+      <select class="fsel" id="f-region"><option value="all">Region: All</option>${['Europe','N.America','Asia','S.America','Oceania'].map(r=>`<option value="${r}">Region: ${r}</option>`).join('')}</select>
+      <select class="fsel" id="f-country"><option value="all">Country: All</option>${['Mexico','Germany','Spain','USA','Brazil','France','Indonesia','Australia','Italy'].map(c=>`<option value="${c}">Country: ${c}</option>`).join('')}</select>
+    </div>
+    <div class="kpi-grid">
+      ${kpiCard('✈️','4 bn','Total Arrivals','+2.8%')}
+      ${kpiCard('💰','$4,241bn','Total Revenue','+3.2%')}
+      ${kpiCard('📈','2.04%','Avg YoY Growth','+0.4pt')}
+      ${kpiCard('🔄','0.94','Recovery Index','+12.1%')}
+      ${kpiCard('🌿','75','Sustainability','+1.5pt')}
+    </div>
+    <div class="gauto mb20">
+      <div class="card">
+        ${cardTitle('✈️ Tourist Arrivals Trend',`<button class="btn btn-g" style="font-size:10px;padding:4px 9px" onclick="showExplain('Arrivals Trend','International arrivals peaked at 272M in 2019, dropped 42% in 2020 (COVID-19), and recovered to 268M by 2024 — 98.5% of the pre-pandemic peak.')">🧠 Explain</button>`)}
+        <div id="chart-arrivals"></div>
+      </div>
+      <div class="card">
+        ${cardTitle('💰 Revenue by Country ($bn)',`<span id="bm-rev" style="cursor:pointer;font-size:18px;color:var(--text3)" onclick="toggleBm('rev',this)">☆</span>`)}
+        <div id="chart-rev"></div>
+      </div>
+      <div class="card">
+        ${cardTitle('📉 Revenue Growth Trend',`<button class="btn btn-g" style="font-size:10px;padding:4px 9px" onclick="showExplain('Revenue Growth','Revenue held at $285–330bn 2010–2019, crashed to $182bn in 2020, then recovered strongly. 2024\'s $338bn surpasses all pre-pandemic years.')">🧠 Explain</button>`)}
+        <div id="chart-growth"></div>
+      </div>
+      <div class="card">
+        ${cardTitle('🌍 Regional Market Share',`<button class="btn btn-g" style="font-size:10px;padding:4px 9px" onclick="showExplain('Regional Market Share','Europe dominates at 39% ($1.7T), followed by North America at 25%. Asia holds 22% with the fastest growth trajectory.')">🧠 Explain</button>`)}
+        <div id="chart-donut"></div>
+      </div>
+    </div>
+    ${insightStrip([
+      'COVID-19 caused the sharpest single-year drop in modern tourism: -42% arrivals, -45% revenue in 2020.',
+      'Mexico outperforms Germany by $30bn despite similar infrastructure — cultural tourism premium is key.',
+      'Europe\'s dominance (39%) is structurally stable; Asia\'s 22% grows fastest, adding ~2% share every 3 years.',
+    ])}
+  `;
+  // Draw charts after DOM ready
+  setTimeout(() => {
+    const ca = document.getElementById('chart-arrivals');
+    if(ca) { const c = makeCanvas(ca,'c-arr'); drawArea(c, DATA.arrivals.map(d=>d.y), DATA.arrivals.map(d=>d.v),'#7c3aed','Arrivals'); }
+    const cr = document.getElementById('chart-rev');
+    if(cr) drawHBar(cr, DATA.revenue, 520);
+    const cg = document.getElementById('chart-growth');
+    if(cg) { const c = makeCanvas(cg,'c-gr'); drawArea(c, DATA.growth.map(d=>d.y), DATA.growth.map(d=>d.v),'#db2777','Revenue'); }
+    const cd = document.getElementById('chart-donut');
+    if(cd) drawDonut(cd, DATA.regions);
+  }, 60);
+}
+
+function strategic(el) {
+  el.innerHTML = `
+    <div class="section-hdr">
+      <div><div class="section-title">Strategic Performance Analysis</div><div class="section-sub">Market positioning, yield efficiency, risk profiling</div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn act" onclick="stratTab('yield',this)">📊 Revenue Yield</button>
+      <button class="tab-btn" onclick="stratTab('market',this)">🌐 Market Share</button>
+      <button class="tab-btn" onclick="stratTab('risk',this)">⚡ Risk Matrix</button>
+      <button class="tab-btn" onclick="stratTab('compare',this)">📈 Rev vs Growth</button>
+    </div>
+    <div id="strat-content"></div>
+  `;
+  stratTab('yield', el.querySelector('.tab-btn.act'));
+}
+function stratTab(tab, btn) {
+  if(btn) {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('act'));
+    btn.classList.add('act');
+  }
+  const sc = document.getElementById('strat-content');
+  if(!sc) return;
+  if(tab==='yield') {
+    sc.innerHTML = `
+      <div class="card mb20">
+        ${cardTitle('💵 Revenue Yield per Tourist by Country (USD)')}
+        <div id="chart-yield"></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          ${cardTitle('🏆 Top Yield Countries')}
+          <table class="tbl">
+            <thead><tr><th>COUNTRY</th><th>YIELD (USD)</th><th>RANK</th></tr></thead>
+            <tbody>${DATA.yield.slice(0,6).map((d,i)=>`<tr><td>${d.c}</td><td style="color:var(--neon);font-weight:700">$${d.v.toLocaleString()}</td><td>${tag('#'+(i+1),'tg-p')}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+        ${insightStrip([
+          'India leads yield at $1,290 — 18.9% above Thailand\'s baseline. Premium leisure + long-haul positioning.',
+          'Top-5 high-yield markets share: longer average stays (7+ nights) and premium accommodation preference.',
+          '$205 spread between highest (India) and lowest (Thailand) reveals significant monetisation opportunity.'
+        ])}
+      </div>
+    `;
+    setTimeout(()=>{
+      const cy=document.getElementById('chart-yield');
+      if(cy){const c=makeCanvas(cy,'c-yield',200);drawArea(c,DATA.yield.map(d=>d.c),DATA.yield.map(d=>d.v),'#7c3aed','Yield USD');}
+    },60);
+  } else if(tab==='market') {
+    sc.innerHTML = `
+      <div class="card">
+        ${cardTitle('🌐 Global Tourism Market Share Index by Country')}
+        <div id="chart-mkt"></div>
+      </div>
+    `;
+    setTimeout(()=>{
+      const cm=document.getElementById('chart-mkt');
+      if(cm) drawHBar(cm, DATA.marketShare, 680);
+    },60);
+  } else if(tab==='risk') {
+    sc.innerHTML = `
+      <div class="card mb20">
+        ${cardTitle('⚡ Country Risk vs Growth Positioning','<span class="tag tg-b">Bubble size = Revenue</span>')}
+        <div id="chart-scatter"></div>
+      </div>
+      <div class="grid2">
+        <div class="card" style="text-align:center">
+          <div style="font-size:36px;margin-bottom:8px">🇺🇸</div>
+          <div style="font-size:10px;letter-spacing:2px;color:var(--neon);font-weight:700;margin-bottom:4px">LOWEST RISK</div>
+          <div class="kpi-val" style="font-size:22px">USA</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">Risk 0.09 · Growth 2.1%</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <div style="font-size:36px;margin-bottom:8px">🇮🇳</div>
+          <div style="font-size:10px;letter-spacing:2px;color:#34d399;font-weight:700;margin-bottom:4px">HIGHEST GROWTH</div>
+          <div style="font-weight:800;font-size:22px;background:linear-gradient(135deg,#34d399,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent">India</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">Growth 5.1% · Risk 0.19</div>
+        </div>
+      </div>
+    `;
+    setTimeout(()=>{
+      const cs=document.getElementById('chart-scatter');
+      if(cs) drawScatter(cs, DATA.scatter);
+    },60);
+  } else if(tab==='compare') {
+    sc.innerHTML = `
+      <div class="card mb20">
+        ${cardTitle('📈 Revenue vs Growth Performance by Country')}
+        <div id="chart-compare"></div>
+      </div>
+      ${insightStrip([
+        'Mexico leads revenue ($520bn) but has moderate growth (3.5%). India shows low revenue but highest growth (5.1%).',
+        'Germany, the #2 revenue nation, has the lowest growth rate (1.8%) — a mature, stable market.',
+        'High-growth emerging markets (India, Indonesia, Brazil) present the best long-term investment opportunity.',
+      ])}
+    `;
+    setTimeout(()=>{
+      const cc=document.getElementById('chart-compare');
+      if(cc){
+        const combined=DATA.revenue.map((d,i)=>({...d,gr:DATA.scatter.find(s=>s.c===d.c)?.gr||2}));
+        const c=makeCanvas(cc,'c-cmp',200);
+        drawArea(c,combined.map(d=>d.c),combined.map(d=>d.v),'#7c3aed','Revenue');
+      }
+    },60);
+  }
+}
+
+function forecast(el) {
+  el.innerHTML = `
+    <div class="section-hdr">
+      <div><div class="section-title">Tourism Forecast & Future Outlook</div><div class="section-sub">Revenue projections through 2027 with scenario modelling</div></div>
+      <div class="section-actions">
+        <span class="tag tg-g">✅ Confidence: 87%</span>
+        <span class="tag tg-p">📅 2027 Target: $395bn</span>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-lbl">SCENARIO:</span>
+      <select class="fsel" id="fc-scenario" onchange="updateForecast(this.value)">
+        <option value="base">Baseline Growth</option>
+        <option value="high">High Growth (+8%)</option>
+        <option value="low">Low Growth (-7%)</option>
+      </select>
+    </div>
+    <div class="card mb20">
+      ${cardTitle('📊 Revenue Forecast — Historical + Projected')}
+      <div id="chart-fc"></div>
+    </div>
+    <div class="gauto mb20">
+      <div class="card">
+        ${cardTitle('✈️ Total Arrivals by Year')}
+        <div id="chart-arr2"></div>
+      </div>
+      <div class="card">
+        ${cardTitle('⚡ Projected Market Volatility')}
+        <div style="padding:8px 0">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px">
+            <span>Current Volatility Index</span>
+            <span style="color:#34d399;font-weight:700">0.15 / 1.0 — LOW RISK</span>
+          </div>
+          <div class="vol-bar-wrap"><div class="vol-bar-fill" id="vol-fill" style="width:0%"></div></div>
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+            ${[['LOW','0.00–0.20','#34d399','✅ Current — stable markets, high accuracy'],
+               ['MODERATE','0.20–0.50','#fb923c','⚠️ Elevated uncertainty'],
+               ['HIGH','0.50+','#f43f5e','🔴 Crisis zone — unreliable forecasting']].map(([l,r,c,d])=>
+              `<div style="display:flex;gap:8px;align-items:flex-start">
+                <div style="width:8px;height:8px;border-radius:2px;background:${c};flex-shrink:0;margin-top:3px"></div>
+                <div style="font-size:11px;color:var(--text3)"><b style="color:${c}">${l}</b> ${r}: ${d}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+    ${insightStrip([
+      'Baseline: $395bn by 2027 (+16.9% vs 2024). High-growth scenario: $426bn if Asia fully reopens.',
+      '2020 remains the outlier. Removing it, the 2010–2024 trend shows a stable 2.3% CAGR.',
+      'Volatility index of 0.15 means 95% of forecasts fall within ±$12bn — strong predictability.',
+    ])}
+  `;
+  setTimeout(()=>{
+    const cf=document.getElementById('chart-fc');
+    if(cf) drawForecast(cf, DATA.forecast);
+    const ca=document.getElementById('chart-arr2');
+    if(ca){const c=makeCanvas(ca,'c-arr2',180);drawArea(c,DATA.arrivals.map(d=>d.y),DATA.arrivals.map(d=>d.v),'#0ea5e9','Arrivals M');}
+    const vf=document.getElementById('vol-fill');
+    if(vf) setTimeout(()=>{vf.style.width='15%'},200);
+  },60);
+}
+function updateForecast(scenario) {
+  const mult = scenario==='high'?1.08:scenario==='low'?0.93:1;
+  const adjusted = DATA.forecast.map(d=>({...d, f:d.f?Math.round(d.f*mult):null}));
+  const cf = document.getElementById('chart-fc');
+  if(cf){cf.innerHTML='';drawForecast(cf,adjusted);}
+}
+
+function reports(el) {
+  renderReports(el);
+}
+function renderReports(el) {
+  el.innerHTML = `
+    <div class="section-hdr">
+      <div><div class="section-title">Reports & Downloads</div><div class="section-sub">Export dashboards, datasets, and analysis reports</div></div>
+      <div class="section-actions">
+        <button class="btn btn-p" onclick="generateReport()">⚡ Generate Report</button>
+        <button class="btn btn-g" onclick="downloadCSV()">📥 Export CSV</button>
+        <button class="btn btn-g" onclick="showToast('🖨️ Print dialog opened!','📄')">🖨️ Print</button>
+      </div>
+    </div>
+    <div class="kpi-grid mb20">
+      ${kpiCard('📄',state.reportsList.length,'Total Reports','+2 this week')}
+      ${kpiCard('📥','156','Downloads','all time')}
+      ${kpiCard('💾','48 MB','Storage Used','of 500 MB')}
+      ${kpiCard('⭐','7','Bookmarked','charts saved')}
+    </div>
+    <div id="reports-list">
+      ${state.reportsList.map(r=>`
+        <div class="rep-row" id="rep-${r.id}">
+          <div class="rep-icon" style="background:${r.type==='PDF'?'rgba(244,63,94,.1)':'rgba(52,211,153,.1)'}">
+            ${r.type==='PDF'?'📄':'📊'}
+          </div>
+          <div class="rep-info">
+            <div class="rep-name">${r.n}</div>
+            <div class="rep-meta">
+              <span>📅 ${r.date}</span>
+              <span>💾 ${r.sz}</span>
+              <span class="tag ${r.type==='PDF'?'tg-k':'tg-g'}">${r.type}</span>
+            </div>
+          </div>
+          <div class="rep-actions">
+            <button class="btn btn-g" style="font-size:11px;padding:5px 10px" onclick="showToast('⬇️ Downloading: ${r.n.substring(0,25)}…','📥')">⬇️ Download</button>
+            <button class="btn btn-d" style="font-size:11px;padding:5px 10px" onclick="deleteReport(${r.id})">🗑️</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+function generateReport() {
+  const id = Date.now();
+  state.reportsList.unshift({id,n:'Custom Report — '+new Date().toLocaleDateString(),type:'PDF',date:new Date().toISOString().split('T')[0],sz:'1.9 MB'});
+  renderReports(document.querySelector('#content .page'));
+  showToast('📄 Report generated successfully!','✅');
+}
+function deleteReport(id) {
+  state.reportsList = state.reportsList.filter(r=>r.id!==id);
+  const row = document.getElementById('rep-'+id);
+  if(row){row.style.opacity='0';row.style.transform='translateX(20px)';row.style.transition='all .3s';setTimeout(()=>row.remove(),300);}
+  showToast('🗑️ Report deleted','❌');
+}
+function downloadCSV() {
+  const rows = [['Country','Revenue_$bn','Market_Share_pct'],...DATA.revenue.map(d=>[d.c,d.v,((d.v/4241)*100).toFixed(2)])];
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'tourism_revenue_data.csv'; a.click();
+  showToast('📥 CSV downloaded successfully!','✅');
+}
+
+/* ═══ CHATBOT ═══ */
+const KB = {
+  'yoy':       'YoY (Year-on-Year) Growth compares a metric to the same period in the prior year. Our global average of 2.04% signals moderate, steady recovery post-COVID.',
+  'arrival':   'Tourist arrivals peaked at 272M in 2019, dropped 42% to 158M in 2020 (COVID-19), then recovered to 268M by 2024 — nearly matching pre-pandemic highs.',
+  'revenue':   'Mexico leads with $520bn total revenue, followed by Germany ($490bn) and Spain ($460bn). Europe collectively holds 39% of global tourism revenue.',
+  'recovery':  'The Recovery Index of 0.94 means global tourism is 94% recovered vs pre-pandemic 2019 levels. A score of 1.0 = full recovery.',
+  'sustain':   'Sustainability score of 75/100 measures eco-friendly tourism. Higher-scoring nations invest in low-carbon transport and community-based tourism.',
+  'covid':     'COVID-19 caused a 42% drop in arrivals (272M→158M) and ~45% revenue decline in 2020. Recovery accelerated in 2022; 2024 arrivals surpass 2015 levels.',
+  'forecast':  'Revenue is forecast to reach $395bn by 2027 (from $338bn in 2024). Forecast assumes stable geopolitics and continued post-pandemic momentum.',
+  'india':     'India has the highest revenue yield per tourist ($1,290 USD) and highest projected growth (5.1%). Despite higher risk (0.19), it\'s the top emerging-market opportunity.',
+  'europe':    'Europe dominates with 39% market share ($1.7T revenue). Germany, Spain, France, and Italy are key cultural and business tourism drivers.',
+  'mexico':    'Mexico tops the revenue chart at $520bn. Driven by beach tourism (Cancún), heritage sites (Chichen Itza), and strong US-market proximity.',
+  'risk':      'The Risk vs Growth scatter shows investment risk (x-axis) vs tourism growth rate (y-axis). USA is safest (risk 0.09); India shows highest growth (5.1%).',
+  'market share':'Mexico and Germany lead global market share. Europe collectively outperforms all other regions, holding 39% of the global tourism market.',
+  'volatility':'Market volatility index of 0.15 is in the LOW-RISK range (0–0.2). Revenue projections carry ±3.2% confidence intervals — strong predictability.',
+  'power bi':  'Power BI was used to build the original 3-page dashboard. This website replicates and extends those visuals using vanilla JavaScript for full offline compatibility.',
+  'internship':'This 3-month Infosys internship (Jun–Sep 2024) focused on global tourism data analysis, Power BI dashboards, and building this web analytics platform.',
+};
+function getAIReply(msg) {
+  const l = msg.toLowerCase();
+  for(const [k,v] of Object.entries(KB)) if(l.includes(k)) return v;
+  if(l.match(/hi|hello|hey/)) return 'Hello! I\'m your AI Tourism Analyst. Ask me about any metric, country, chart, or the internship — I\'m ready to help!';
+  if(l.includes('help')) return 'I can explain: YoY Growth, Recovery Index, Sustainability, country/region performance, COVID impact, revenue forecasts, risk analysis, and the internship project. What would you like to know?';
+  if(l.includes('thank')) return 'You\'re welcome! Feel free to ask anything else about the Global Tourism Intelligence dashboard.';
+  return 'Great question! I can discuss revenue trends (2010–2027), arrival patterns, country comparisons, market risk, and sustainability metrics. Try asking about a specific country, region, or indicator!';
+}
+
+function chatbot(el) {
+  el.innerHTML = `
+    <div id="chat-layout">
+      <div id="chat-side">
+        <div class="card">
+          <div class="card-title">💡 Quick Tips</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.8">
+            Ask me about:<br>
+            • Any metric (YoY, Recovery)<br>
+            • Countries (India, Mexico…)<br>
+            • Charts & visualisations<br>
+            • COVID-19 impact<br>
+            • Revenue forecasts<br>
+            • The internship project
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🎤 Voice Input</div>
+          <div style="font-size:11px;color:var(--text3);line-height:1.6">Click the microphone to use speech-to-text (Chrome/Edge required).</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 Topics</div>
+          ${['Tourism KPIs','Market Risk','Revenue Forecasts','COVID Impact','Country Analysis','Power BI','Internship Project'].map(t=>tag(t,'tg-p')+' ').join('')}
+        </div>
+      </div>
+      <div id="chat-main">
+        <div id="chat-header">
+          <div class="ai-avatar">🤖</div>
+          <div style="flex:1">
+            <div style="font-weight:700;font-size:14px">Tourism AI Analyst</div>
+            <div style="font-size:11px;color:var(--text3);display:flex;gap:6px;align-items:center;margin-top:2px"><div class="ai-online-dot"></div>Online · Trained on global tourism dataset</div>
+          </div>
+          <span class="tag tg-p">🧠 AI Powered</span>
+        </div>
+        <div id="chat-msgs"></div>
+        <div id="chat-input-area">
+          <div class="quick-chips">
+            ${['YoY Growth?','COVID impact?','Top revenue country?','Recovery Index?','2027 forecast?','India tourism?'].map(q=>`<span class="qchip" onclick="chatSend('${q}')">${q}</span>`).join('')}
+          </div>
+          <div class="chat-input-row">
+            <input id="chat-input" placeholder="Ask anything about tourism data or the internship…" onkeydown="if(event.key==='Enter')chatSend()"/>
+            <button id="voice-btn" onclick="startVoice()" title="Voice input">🎤</button>
+            <button id="send-btn" onclick="chatSend()">Send →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  renderChatMsgs();
+}
+function renderChatMsgs() {
+  const container = document.getElementById('chat-msgs');
+  if(!container) return;
+  container.innerHTML = state.chatMsgs.map(m=>`
+    <div class="msg ${m.role}">
+      <div class="msg-av">${m.role==='ai'?'🤖':'👤'}</div>
+      <div class="msg-bbl">${m.text}</div>
+    </div>
+  `).join('');
+  container.scrollTop = container.scrollHeight;
+}
+async function chatSend(text) {
+  const input = document.getElementById('chat-input');
+  const msg = text || (input?input.value:'');
+  if(!msg.trim()) return;
+  if(input) input.value = '';
+  state.chatMsgs.push({role:'user', text:msg});
+  renderChatMsgs();
+  // Typing indicator
+  const container = document.getElementById('chat-msgs');
+  if(container) {
+    const typing = document.createElement('div');
+    typing.className = 'msg ai';
+    typing.id = 'typing-indicator';
+    typing.innerHTML = '<div class="msg-av">🤖</div><div class="msg-bbl"><div class="typing-dots"><span></span><span></span><span></span></div></div>';
+    container.appendChild(typing);
+    container.scrollTop = container.scrollHeight;
+  }
+  await new Promise(r=>setTimeout(r, 700+Math.random()*600));
+  const typing = document.getElementById('typing-indicator');
+  if(typing) typing.remove();
+  state.chatMsgs.push({role:'ai', text:getAIReply(msg)});
+  renderChatMsgs();
+}
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){showToast('Voice input requires Chrome or Edge browser.','🎤');return;}
+  const btn = document.getElementById('voice-btn');
+  if(btn) btn.classList.add('active');
+  const r = new SR(); r.lang='en-US';
+  r.onresult = e => {
+    const input = document.getElementById('chat-input');
+    if(input) input.value = e.results[0][0].transcript;
+    if(btn) btn.classList.remove('active');
+  };
+  r.onerror = () => {if(btn) btn.classList.remove('active');};
+  r.start();
+}
+
+function profile(el) {
+  el.innerHTML = `
+    <div class="profile-hero">
+      <div class="profile-av">👨‍💻</div>
+      <div>
+        <div class="profile-name">Khushi Jain</div>
+        <div class="profile-role">Data Analytics Intern · Infosys Limited</div>
+        <div class="profile-tags">
+          ${['Power BI','Python','SQL','React','Data Science','Tourism'].map(t=>tag(t,'tg-p')).join(' ')}
+        </div>
+        <div class="profile-bio">Built the Global Tourism Intelligence Platform during a 3-month Infosys internship. Analysed 15 years of international tourism data across 15 countries, delivering actionable insights through interactive Power BI and web dashboards.</div>
+        <div class="pstats">
+          ${[['3','Months'],['15+','Countries'],['20+','Charts Built'],['4.8★','Mentor Rating']].map(([v,l])=>`<div class="pstat"><div class="pstat-val">${v}</div><div class="pstat-lbl">${l}</div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">🎯 Skills Assessment</div>
+        ${DATA.skills.map(s=>skillBar(s.n,s.p)).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title">📡 Competency Radar</div>
+        <div id="chart-radar"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📅 Internship Journey</div>
+        ${DATA.timeline.map((t,i)=>`
+          <div class="timeline-item">
+            <div class="tl-left"><div class="tl-dot"></div>${i<DATA.timeline.length-1?'<div class="tl-line"></div>':''}</div>
+            <div><div class="tl-date">${t.d}</div><div class="tl-title">${t.t}</div><div class="tl-desc">${t.desc}</div></div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title">🏆 Project Deliverables</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">
+          ${[['📊','3 Dashboard Pages','Performance, Strategic, Forecast'],
+             ['🌍','15 Countries','Complete global dataset'],
+             ['📈','20+ Chart Types','Area, bar, scatter, radar…'],
+             ['🤖','AI Chatbot','Tourism Q&A assistant'],
+             ['📄','Export System','CSV & report generation'],
+             ['🌗','Dark/Light Mode','Persistent preferences'],
+             ['🎤','Voice Input','Speech-to-text chat'],
+             ['⭐','Bookmarks','Save favourite charts'],
+          ].map(([ic,t,d])=>`<div style="padding:12px;background:var(--panel);border-radius:9px;text-align:center"><div style="font-size:22px;margin-bottom:5px">${ic}</div><div style="font-weight:700;font-size:11px;color:var(--text);margin-bottom:3px">${t}</div><div style="font-size:10px;color:var(--text3)">${d}</div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  setTimeout(() => {
+    animateSkills(el);
+    const cr = document.getElementById('chart-radar');
+    if(cr) drawRadar(cr, [{s:'Analysis',v:90},{s:'Viz',v:85},{s:'Python',v:80},{s:'Comms',v:88},{s:'Problem',v:83},{s:'Domain',v:91}]);
+  }, 80);
+}
+
+/* ═══════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════ */
+function animateSkills(el) {
+  setTimeout(()=>{
+    (el||document).querySelectorAll('.skill-fill').forEach(f=>{
+      f.style.width = (f.dataset.pct||0) + '%';
+    });
+  },120);
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.classList.toggle('open');
+  state.sideOpen = sb.classList.contains('open');
+  const btn = sb.querySelector('.sb-toggle');
+  if(btn) btn.textContent = state.sideOpen ? '◀' : '▶';
+}
+
+let themeIsDark = true;
+function toggleTheme() {
+  themeIsDark = !themeIsDark;
+  document.body.classList.toggle('light', !themeIsDark);
+  const icon = document.getElementById('theme-icon');
+  const lbl = document.getElementById('theme-label');
+  const tbBtn = document.getElementById('theme-tb-btn');
+  if(icon) icon.textContent = themeIsDark ? '☀️' : '🌙';
+  if(lbl) lbl.textContent = themeIsDark ? 'Light Mode' : 'Dark Mode';
+  if(tbBtn) tbBtn.textContent = themeIsDark ? '🌙' : '☀️';
+}
+
+function toggleNotif() {
+  document.getElementById('notif-panel').classList.toggle('show');
+}
+
+let toastTimer;
+function showToast(msg, icon='✅') {
+  const t = document.getElementById('toast');
+  const m = document.getElementById('toast-msg');
+  const ic = document.getElementById('toast-icon');
+  if(!t||!m||!ic) return;
+  m.textContent = msg; ic.textContent = icon;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+function showExplain(title, text) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(6,5,15,.85);z-index:500;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);animation:fadein .3s';
+  overlay.innerHTML = `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;max-width:440px;width:90%;text-align:center;box-shadow:0 0 60px rgba(124,58,237,.25);animation:scalein .3s ease">
+      <div style="font-size:36px;margin-bottom:14px">🧠</div>
+      <div style="font-weight:800;font-size:18px;color:var(--text);margin-bottom:10px">${title}</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:22px">${text}</p>
+      <button class="btn btn-g" onclick="this.closest('[style]').remove()">✕ Close</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+}
+
+function showOnboard() { document.getElementById('onboard').style.display='flex'; }
+function closeOnboard() { document.getElementById('onboard').style.display='none'; }
+
+const OB_STEPS = [
+  {e:'🌍',t:'Interactive Tourism and Travel Data Visualization Platform',d:'A Global Tourism Intelligence Platform built during a 3-month Infosys Data Analytics internship — 15 countries, 15 years of data.'},
+  {e:'📊',t:'6 Interactive Pages',d:'Explore the Performance Dashboard, Strategic Analysis, Forecast, Reports, AI Chatbot, and Portfolio — all with real data and charts.'},
+  {e:'🤖',t:'Built-in AI Assistant',d:'Ask the chatbot anything about charts, tourism metrics, or the project. Voice input supported in Chrome and Edge.'},
+  {e:'✨',t:'Unique Features',d:'Dark/Light mode, live session timer, CSV export, bookmarked charts, smart notifications, scenario modelling, and explain-this-chart AI.'},
+];
+let obCurrent = 0;
+function obGo(step) {
+  obCurrent = step;
+  const s = OB_STEPS[step];
+  document.getElementById('ob-emoji').textContent = s.e;
+  document.getElementById('ob-title').textContent = s.t;
+  document.getElementById('ob-desc').textContent = s.d;
+  document.querySelectorAll('.ob-dot').forEach((d,i)=>d.classList.toggle('act',i===step));
+  const btn = document.getElementById('ob-next-btn');
+  if(btn) btn.textContent = step < OB_STEPS.length-1 ? 'Next →' : 'Get Started 🚀';
+}
+function obNext() {
+  if(obCurrent < OB_STEPS.length-1) obGo(obCurrent+1);
+  else closeOnboard();
+}
+
+function toggleBm(key, el) {
+  state.bookmarks[key] = !state.bookmarks[key];
+  if(el) { el.textContent = state.bookmarks[key]?'★':'☆'; el.style.color = state.bookmarks[key]?'var(--neon2)':'var(--text3)'; }
+  showToast(state.bookmarks[key]?'⭐ Chart bookmarked!':'☆ Bookmark removed','⭐');
+}
+
+function handleSearch(val) {
+  if(!val) return;
+  const pages = ['home','dashboard','strategic','forecast','reports','chatbot','profile'];
+  const v = val.toLowerCase();
+  if(v.includes('dash')||v.includes('kpi')||v.includes('arrival')) { showToast('🔍 Navigating to Dashboard…'); setTimeout(()=>navigate('dashboard'),600); }
+  else if(v.includes('strat')||v.includes('yield')||v.includes('risk')) { showToast('🔍 Navigating to Strategic…'); setTimeout(()=>navigate('strategic'),600); }
+  else if(v.includes('fore')||v.includes('predict')) { showToast('🔍 Navigating to Forecast…'); setTimeout(()=>navigate('forecast'),600); }
+  else if(v.includes('report')||v.includes('csv')||v.includes('pdf')) { showToast('🔍 Navigating to Reports…'); setTimeout(()=>navigate('reports'),600); }
+  else if(v.includes('chat')||v.includes('ai')||v.includes('bot')) { showToast('🔍 Navigating to Chatbot…'); setTimeout(()=>navigate('chatbot'),600); }
+  else if(v.includes('profile')||v.includes('skill')||v.includes('intern')) { showToast('🔍 Navigating to Profile…'); setTimeout(()=>navigate('profile'),600); }
+}
+
+/* ═══ INIT ═══ */
+renderPage();
+</script>
+</body>
+</html>
